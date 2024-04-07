@@ -1,12 +1,27 @@
 // server.js
 require('dotenv').config();
 const express = require('express');
+const cors = require('cors'); // Import the cors module
 const app = express();
 const userRoutes = require('./routes/userRoute');
 const authRoutes = require('./routes/authRoute');
 const dbConnection = require('./config/database');
 
 dbConnection();
+var corsOptions = {
+    origin: "http://localhost:3000",
+};
+  
+app.use(cors(corsOptions));
+  
+app.use((req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.header(
+      "Access-Control-Allow-Headers",
+      "Origin, X-Requested-With, Content-Type, Accept"
+    );
+    next();
+});
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
