@@ -9,12 +9,14 @@ const {
     resetValidator,
     
     
+    
 } = require('../utils/validators/authValidator');
 const {
     signup,
     login,
     forgotPassword,
     resetPassword,
+    signout,
     
 } = require('../services/authService');
 
@@ -22,6 +24,7 @@ const {
 // Routes with validation
 router.route('/signup').post(signupValidator, signup);
 router.route('/login').post(loginValidator, login);
+router.route('/signout').delete( signout);
 router.route('/forgotpassword').post(forgotValidator, forgotPassword);
 router.route('/resetpasswordconfirm').post(resetValidator, resetPassword);
 module.exports = router;

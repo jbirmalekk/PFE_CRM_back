@@ -69,7 +69,9 @@ const transporter = nodemailer.createTransport({
     pass: process.env.EMAIL_PASSWORD,
   },
 });
-
+// @desc    forgotPassword
+// @route   GET /api/auth/forgotPassword
+// @access  Public
 exports.forgotPassword = asyncHandler(async (req, res, next) => {
   //1. get user based on posted email
   const user = await User.findOne({ email: req.body.email });
@@ -116,6 +118,9 @@ exports.forgotPassword = asyncHandler(async (req, res, next) => {
     return next(new ApiError('There was an error sending password reset email, please try again later', 500));
   }
 });
+// @desc    resetPassword
+// @route   GET /api/auth/resetPassword
+// @access  Public
 exports.resetPassword = asyncHandler(async (req, res, next) => {
   //1. IF THE USER EXISTS WITH THE GIVEN TOKEN & TOKEN HAS NOT EXPIRED
   const token = req.body.token;
@@ -159,9 +164,22 @@ exports.resetPassword = asyncHandler(async (req, res, next) => {
     token: loginToken,
   });
 });
+// @desc    signout
+// @route   GET /api/auth/signout
+// @access  Public
+exports.signout = async (req, res, next) => {
+  // Supprimer le cookie contenant le token
+  res.clearCookie('token');
+
+  // Envoyer une réponse de succès
+  console.log('Déconnexion réussie')
+  res.status(200).json({ message: 'Déconnexion réussie' });
+};
+
 module.exports = {
   signup: exports.signup,
   login: exports.login,
   forgotPassword: exports.forgotPassword,
   resetPassword: exports.resetPassword,
+  signout: exports.signout,
 };
