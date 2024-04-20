@@ -5,6 +5,8 @@ const cors = require('cors'); // Import the cors module
 const app = express();
 const userRoutes = require('./routes/userRoute');
 const authRoutes = require('./routes/authRoute');
+const groupRoutes = require('./routes/groupRoute');
+const permissionRoutes=require('./routes/permissionRoute');
 const dbConnection = require('./config/database');
 
 dbConnection();
@@ -28,6 +30,9 @@ app.use(express.json());
 // Use the user routes
 app.use('/api/users', userRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/group', groupRoutes);
+app.use('/api/permission',permissionRoutes);
+
 
 // Other server configurations...
 app.get('/', (req, res) => {
