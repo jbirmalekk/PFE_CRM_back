@@ -7,8 +7,13 @@ const permissionSchema = new mongoose.Schema({
     },
     description: {
         type: String,
+        required: true,
        
     },
+    groupes:[{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Groupe"
+    }]
    
 
 }, { timestamps: true });

@@ -6,10 +6,13 @@ const groupSchema = new mongoose.Schema({
         required: true,
     },
  
-        
+   permissions:[{ 
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Permission"
+    }]     
     
 }, { timestamps: true });
 
-const Group = mongoose.model('Group', groupSchema);
+const Groupe = mongoose.model('Groupe', groupSchema);
 
-module.exports = Group;
+module.exports = Groupe;
