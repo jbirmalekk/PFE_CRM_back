@@ -10,6 +10,11 @@ const permissionSchema = new mongoose.Schema({
         required: true,
        
     },
+    active: {
+        type: Boolean,
+        default: true,
+        required: false},
+
     groupes:[{
         type: mongoose.Schema.Types.ObjectId,
         ref: "Groupe"

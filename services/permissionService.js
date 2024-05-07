@@ -10,6 +10,7 @@ exports.createPermission = asyncHandler(async (req, res, next) => {
         const permission = await Permission.create({
             designation: req.body.designation,
             description: req.body.description,
+            active: req.body.active || true,
         });
 
         // Répondre avec la permission nouvellement créée
@@ -69,7 +70,8 @@ exports.updateOnePermission = asyncHandler(async (req, res) => {
       // Extract the fields to be updated from the request body
       const updateData = {
         designation: req.body.designation,
-        description: req.body.description, // Assuming you also want to update the description field
+        description: req.body.description, 
+        active: req.body.active || true,// Assuming you also want to update the description field
       };
   
       // Log the update data
