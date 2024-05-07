@@ -21,7 +21,7 @@ const {
 } = require('../services/permissionService');
 
 // Routes for creating a permission and getting all permissions
-router.route('/createPermission').post(createPermission);
+router.route('/createPermission').post(createPermissionValidator,createPermission);
 router.route('/getPermissions').get(getPermissions);
 router.post('/link-permission-group', async (req, res) => {
     const { groupId, permissionId } = req.body;
@@ -39,8 +39,8 @@ router.post('/link-permission-group', async (req, res) => {
     }
 });
 
-// router.route('/:id').get(getOnePermissionValidator, getOnePermission);
-// router.route('/updateOnePermission/:id').put(updateOnePermissionValidator, updateOnePermission);
-// router.route('/deleteOnePermission/:id').delete(deleteOnePermissionValidator, deleteOnePermission);
+ router.route('/:id').get(getOnePermissionValidator, getOnePermission);
+ router.route('/updateOnePermission/:id').put(updateOnePermissionValidator, updateOnePermission);
+ router.route('/deleteOnePermission/:id').delete(deleteOnePermissionValidator, deleteOnePermission);
 
 module.exports = router;
