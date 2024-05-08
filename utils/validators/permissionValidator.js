@@ -16,6 +16,7 @@ exports.createPermissionValidator = [
     .withMessage('Description must contain at least 3 characters'),
     check('groupId') // Validation for group ID
     .notEmpty()
+    .optional() 
     .withMessage('Group ID required')
     .isMongoId() // Ensure it's a valid MongoDB ObjectId
     .withMessage('Invalid Group ID')
@@ -49,11 +50,14 @@ exports.updateOnePermissionValidator = [
     .isMongoId()
     .withMessage('Invalid Permission ID format'),
   check('designation')
-    .optional(),
+    .optional()
+    .isLength({ min: 3 }),
   check('description')
-    .optional(),
+    .optional()
+    .isLength({ min: 3 }),
   validatorMiddleware,
 ];
+
 
 exports.deleteOnePermissionValidator = [
   check('id')

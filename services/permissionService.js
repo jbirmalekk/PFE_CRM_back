@@ -5,21 +5,22 @@ const Groupe=require('../models/groupModel');
 
 // Create a new permission
 exports.createPermission = asyncHandler(async (req, res, next) => {
-    try {
-        // Créer d'abord la permission
-        const permission = await Permission.create({
-            designation: req.body.designation,
-            description: req.body.description,
-            active: req.body.active || true,
-        });
+  try {
+      // Créer d'abord la permission sans groupe
+      const permission = await Permission.create({
+          designation: req.body.designation,
+          description: req.body.description,
+          active: req.body.active !== undefined ? req.body.active : false,
+      });
 
-        // Répondre avec la permission nouvellement créée
-        res.status(201).json({ data: permission });
-    } catch (error) {
-        // Passer l'erreur au middleware de gestion des erreurs
-        next(error);
-    }
+      // Répondre avec la permission nouvellement créée
+      res.status(201).json({ data: permission });
+  } catch (error) {
+      // Passer l'erreur au middleware de gestion des erreurs
+      next(error);
+  }
 });
+
 exports.getOnePermission = asyncHandler(async (req, res) => {
   try {
     // Get the permission ID from the request parameters
@@ -71,7 +72,7 @@ exports.updateOnePermission = asyncHandler(async (req, res) => {
       const updateData = {
         designation: req.body.designation,
         description: req.body.description, 
-        active: req.body.active || true,// Assuming you also want to update the description field
+        active: req.body.active !== undefined ? req.body.active : false,
       };
   
       // Log the update data
