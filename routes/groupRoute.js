@@ -13,7 +13,7 @@ const {
     getGroups,
     getOneGroup,
     createGroup, 
-    updateOneGroup,
+    updateGroup,
     deleteOneGroup,
     linkGroupWithPermission,
 
@@ -34,8 +34,8 @@ router.post('/link-group-permission', async (req, res) => {
         res.status(500).json({ error: 'Internal Server Error' });
     }
 });
-// router.route('/:id').get(getOneGroupValidator,getOneGroup);
-// router.route('/updateOneGroup/:id').put(updateOneGroupValidator,updateOneGroup);
-// router.route('/deleteOneGroup/:id').delete(deleteOneGroupValidator,deleteOneGroup);
+ router.route('/:id').get(getOneGroupValidator,getOneGroup);
+ router.route('/update/:id').put(updateOneGroupValidator,updateGroup);
+ router.route('/deleteOneGroup/:id').delete(deleteOneGroupValidator,deleteOneGroup);
 
 module.exports = router;

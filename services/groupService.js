@@ -46,7 +46,103 @@ exports.getGroups = asyncHandler(async (req, res, next) => {
         console.error(error);
         res.status(500).json({ error: 'Internal Server Error' });
     }
-});    
+});   
+exports.getOneGroup = asyncHandler(async (req, res) => {
+    try {
+      // Get the group ID from the request parameters
+      const groupId = req.params.id;
+
+      // Validate that the groupId is a valid MongoDB ObjectId
+      if (!groupId.match(/^[0-9a-fA-F]{24}$/)) {
+        return res.status(400).json({ error: 'Invalid group ID' });
+      }
+
+      // Fetch the group by ID
+      const group = await Groupe.findById(groupId);
+
+      // Check if the group exists
+      if (!group) {
+        return res.status(404).json({ error: 'Group not found' });
+      }
+
+      // Send the retrieved group as a JSON response
+      res.status(200).json({ data: group });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
+
+exports.updateGroup = asyncHandler(async (req, res) => {
+    try {
+      // Get the group ID from the request parameters
+      const groupId = req.params.id;
+  
+      // Validate that the groupId is a valid MongoDB ObjectId
+      if (!groupId.match(/^[0-9a-fA-F]{24}$/)) {
+        return res.status(400).json({ error: 'Invalid group ID' });
+      }
+  
+      // Extract the fields to be updated from the request body
+      const updateData = {
+        label: req.body.label,
+      };
+  
+      // Log the update data
+      console.log('Update Data:', updateData);
+  
+      // Use Mongoose's findOneAndUpdate method to update the group
+      const updatedGroup = await Groupe.findOneAndUpdate(
+        { _id: groupId },
+        { $set: updateData },
+        { new: true } // Returns the modified document
+      );
+  
+      // Log the result of the update operation
+      console.log('Update Result:', updatedGroup);
+  
+      // Check if the group was found and updated
+      if (updatedGroup) {
+        // Send the updated group as a JSON response
+        res.status(200).json({ data: updatedGroup });
+      } else {
+        // Handle the case where the group was not found or not modified
+        res.status(404).json({ error: 'Group not found or not modified' });
+      }
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Internal Server Error' });
+    }
+  });
+  exports.deleteOneGroup = asyncHandler(async (req, res) => {
+    try {
+      // Get the group ID from the request parameters
+      const groupId = req.params.id;
+  
+      // Validate that the groupId is a valid MongoDB ObjectId
+      if (!groupId.match(/^[0-9a-fA-F]{24}$/)) {
+        return res.status(400).json({ error: 'Invalid group ID' });
+      }
+  
+      // Use Mongoose's deleteOne method to delete the group
+      const result = await Groupe.deleteOne({ _id: groupId });
+  
+      // Check if the group was found and deleted
+      if (result.deletedCount === 0) {
+        return res.status(404).json({ error: 'Group not found' });
+      }
+  
+      // Send the deleted group as a JSON response
+      res.status(200).json({ message: 'Group deleted', data: { _id: groupId } });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Internal Server Error' });
+    }
+  });
+  
+
+
 exports.linkGroupWithPermission = async (groupId, permissionId) => {
   try {
       // Mettre à jour le groupe pour ajouter l'ID de la permission à sa liste de permissions
