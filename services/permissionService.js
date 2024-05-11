@@ -2,24 +2,33 @@ const asyncHandler = require('express-async-handler');
 const ApiError = require('../utils/apiError');
 const Permission = require('../models/permissionModel');
 const Groupe=require('../models/groupModel');
+const categorie = require('../models/categorieModel');
 
 // Create a new permission
 exports.createPermission = asyncHandler(async (req, res, next) => {
   try {
-      // Créer d'abord la permission sans groupe
+      // Check if categorieId is provided in the request body
+      if (!req.body.categorieId) {
+          return res.status(400).json({ error: 'categorieId is required' });
+      }
+
+      // Create the permission with the provided categorieId
       const permission = await Permission.create({
           designation: req.body.designation,
           description: req.body.description,
           active: req.body.active !== undefined ? req.body.active : false,
+          categorie: req.body.categorieId // Assign categorieId to the permission
       });
 
-      // Répondre avec la permission nouvellement créée
+      // Respond with the newly created permission
       res.status(201).json({ data: permission });
   } catch (error) {
-      // Passer l'erreur au middleware de gestion des erreurs
+      // Pass the error to the error handling middleware
       next(error);
   }
 });
+
+
 
 exports.getOnePermission = asyncHandler(async (req, res) => {
   try {
@@ -73,6 +82,7 @@ exports.updateOnePermission = asyncHandler(async (req, res) => {
         designation: req.body.designation,
         description: req.body.description, 
         active: req.body.active !== undefined ? req.body.active : false,
+        categorie: req.body.categorieId 
       };
   
       // Log the update data

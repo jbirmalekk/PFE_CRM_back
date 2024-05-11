@@ -2,6 +2,7 @@ const { check } = require('express-validator');
 const validatorMiddleware = require('../../middlewares/validatorMiddleware');
 const slugify = require('slugify');
 const Group = require('../../models/groupModel');
+const   Categorie = require('../../models/categorieModel');
 
 exports.createPermissionValidator = [
   check('designation')
@@ -25,6 +26,18 @@ exports.createPermissionValidator = [
       const group = await Group.findById(value);
       if (!group) {
         throw new Error('Group not found');
+      }
+    }),
+    check('categorieId') // Validation for categorie ID
+    .notEmpty()
+    .withMessage('categorie ID required')
+    .isMongoId() // Ensure it's a valid MongoDB ObjectId
+    .withMessage('Invalid categorie ID')
+    .custom(async (value) => {
+      // Validate that the group ID exists in the database
+      const categorie = await Categorie.findById(value);
+      if (!categorie) {
+        throw new Error('categorie not found');
       }
     }),
   validatorMiddleware,

@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const categorie = require('../models/categorieModel');
 router.use(express.urlencoded({ extended: true }));
 const {
     createPermissionValidator,
@@ -16,6 +17,8 @@ const {
     updateOnePermission,
     deleteOnePermission,
     linkPermissionWithGroup,
+    
+    
 
 
 } = require('../services/permissionService');
@@ -38,6 +41,8 @@ router.post('/link-permission-group', async (req, res) => {
         res.status(500).json({ error: 'Internal Server Error' });
     }
 });
+
+
 
  router.route('/:id').get(getOnePermissionValidator, getOnePermission);
  router.route('/updateOnePermission/:id').put(updateOnePermissionValidator, updateOnePermission);
