@@ -6,10 +6,12 @@ const groupSchema = new mongoose.Schema({
         required: true,
     },
  
-    permissions:[{ 
+   
+  categories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Categorie' }],
+  permissions: [{
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Permission"
-    }]    
+      ref: 'Permission'
+  }]
     
 }, { timestamps: true });
 

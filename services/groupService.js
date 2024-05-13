@@ -1,6 +1,8 @@
 const asyncHandler = require('express-async-handler');
 const ApiError = require('../utils/apiError');
 const Groupe = require('../models/groupModel');
+const categorie = require('../models/categorieModel');
+const Permission =require('../models/permissionModel');
 const { label } = require('@hapi/joi/lib/base');
 
 
@@ -8,31 +10,45 @@ const { label } = require('@hapi/joi/lib/base');
 // @route   post /api/auth/createGroup
 // @access  Public
 exports.createGroup = asyncHandler(async (req, res, next) => {
-    try {
-        // Créer d'abord le groupe sans spécifier les permissions
-        const group = await Groupe.create({
-            label: req.body.label,
-        });
+  try {
+      // Créer d'abord le groupe sans spécifier les permissions
+      const group = await Groupe.create({
+          label: req.body.label,
+      });
 
-        // Récupérer l'ID du groupe nouvellement créé
-        const groupId = group._id;
+      // Récupérer l'ID du groupe nouvellement créé
+      const groupId = group._id;
 
-        // Récupérer l'ID de la permission depuis une source externe (ex: req.body.permissionId)
-        const permissionId = req.body.permissionId; // Assurez-vous que req.body.permissionId est correctement défini
+      // Récupérer les IDs de catégorie depuis une source externe (ex: req.body.categorieIds)
+      let categorieIds = req.body.categorieIds; 
+      if (!Array.isArray(categorieIds)) {
+          categorieIds = [categorieIds]; // Convert to array if it's not already
+      }
 
-        // Mettre à jour le groupe pour y ajouter la permission
-        await Groupe.findByIdAndUpdate(groupId, { $push: { permissions: permissionId } }, { new: true });
+      // Mettre à jour le groupe pour y ajouter les catégories
+      await Groupe.findByIdAndUpdate(groupId, { $push: { categories: { $each: categorieIds } } }, { new: true });
 
-        // Récupérer le groupe mis à jour avec les permissions
-        const updatedGroup = await Groupe.findById(groupId).populate('permissions');
+      // Récupérer les IDs de permission depuis une source externe (ex: req.body.permissionIds)
+      let permissionIds = req.body.permissionIds; 
+      if (!Array.isArray(permissionIds)) {
+          permissionIds = [permissionIds]; // Convert to array if it's not already
+      }
 
-        // Répondre avec le groupe mis à jour
-        res.status(201).json({ data: updatedGroup });
-    } catch (error) {
-        // Passer l'erreur au middleware de gestion des erreurs
-        next(error);
-    }
+      // Mettre à jour le groupe pour y ajouter les permissions
+      await Groupe.findByIdAndUpdate(groupId, { $push: { permissions: { $each: permissionIds } } }, { new: true });
+
+      // Récupérer le groupe mis à jour avec les catégories et permissions
+      const updatedGroup = await Groupe.findById(groupId).populate('categories').populate('permissions');
+
+      // Répondre avec le groupe mis à jour
+      res.status(201).json({ data: updatedGroup });
+  } catch (error) {
+      // Passer l'erreur au middleware de gestion des erreurs
+      next(error);
+  }
 });
+
+
 exports.getGroups = asyncHandler(async (req, res, next) => {
     try {
         // Your logic to fetch groups from the database
@@ -75,46 +91,49 @@ exports.getOneGroup = asyncHandler(async (req, res) => {
 
 
 exports.updateGroup = asyncHandler(async (req, res) => {
-    try {
+  try {
       // Get the group ID from the request parameters
       const groupId = req.params.id;
-  
+
       // Validate that the groupId is a valid MongoDB ObjectId
       if (!groupId.match(/^[0-9a-fA-F]{24}$/)) {
-        return res.status(400).json({ error: 'Invalid group ID' });
+          return res.status(400).json({ error: 'Invalid group ID' });
       }
-  
+
       // Extract the fields to be updated from the request body
       const updateData = {
-        label: req.body.label,
+          label: req.body.label,
+          categories: req.body.categories, // Assuming you're updating categories as well
+          permissions: req.body.permissions // Assuming you're updating permissions as well
       };
-  
+
       // Log the update data
       console.log('Update Data:', updateData);
-  
+
       // Use Mongoose's findOneAndUpdate method to update the group
       const updatedGroup = await Groupe.findOneAndUpdate(
-        { _id: groupId },
-        { $set: updateData },
-        { new: true } // Returns the modified document
+          { _id: groupId },
+          { $set: updateData },
+          { new: true } // Returns the modified document
       );
-  
+
       // Log the result of the update operation
       console.log('Update Result:', updatedGroup);
-  
+
       // Check if the group was found and updated
       if (updatedGroup) {
-        // Send the updated group as a JSON response
-        res.status(200).json({ data: updatedGroup });
+          // Send the updated group as a JSON response
+          res.status(200).json({ data: updatedGroup });
       } else {
-        // Handle the case where the group was not found or not modified
-        res.status(404).json({ error: 'Group not found or not modified' });
+          // Handle the case where the group was not found or not modified
+          res.status(404).json({ error: 'Group not found or not modified' });
       }
-    } catch (error) {
+  } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Internal Server Error' });
-    }
-  });
+  }
+});
+
   exports.deleteOneGroup = asyncHandler(async (req, res) => {
     try {
       // Get the group ID from the request parameters
