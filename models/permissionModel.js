@@ -22,7 +22,7 @@ const permissionSchema = new mongoose.Schema({
     }],
     categorie:[{
         type: mongoose.Schema.Types.ObjectId,
-        ref: "categorie"
+        ref: "Categorie"
     }]
    
 

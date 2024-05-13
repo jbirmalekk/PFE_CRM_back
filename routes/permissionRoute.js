@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const categorie = require('../models/categorieModel');
+const Categorie = require('../models/categorieModel');
 router.use(express.urlencoded({ extended: true }));
 const {
     createPermissionValidator,

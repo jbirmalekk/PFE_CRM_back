@@ -8,6 +8,7 @@ const authRoutes = require('./routes/authRoute');
 const groupRoutes = require('./routes/groupRoute');
 const permissionRoutes=require('./routes/permissionRoute');
 const categorieRoutes = require('./routes/categorieRoute');
+const clientRoutes=require('./routes/clientRoute');
 const dbConnection = require('./config/database');
 
 dbConnection();
@@ -34,7 +35,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/group', groupRoutes);
 app.use('/api/permission',permissionRoutes);
 app.use('/api/categorie',categorieRoutes);
-
+app.use('/api/client',clientRoutes);
 
 // Other server configurations...
 app.get('/', (req, res) => {
