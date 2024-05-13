@@ -5,7 +5,7 @@ const categorieSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-   // permissions: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Permission' }] 
+    permissions: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Permission' }] 
    
  
     

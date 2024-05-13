@@ -1,6 +1,7 @@
 const asyncHandler = require('express-async-handler');
 const ApiError = require('../utils/apiError');
 const categorie = require('../models/categorieModel');
+const Permission =require('../models/permissionModel');
 
     exports.createcategorie = asyncHandler(async (req, res, next) => {
         try {
@@ -119,6 +120,37 @@ exports.deleteOnecategorie = asyncHandler(async (req, res) => {
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
+
+exports.addPermissionsTocategorie = asyncHandler(async (req, res) => {
+  try {
+    const { categorieId, permissionIds } = req.body;
+
+    // Validate category and permission IDs
+    if (!categorieId.match(/^[0-9a-fA-F]{24}$/)) {
+      return res.status(400).json({ error: 'Invalid categorie ID' });
+    }
+
+    const existingcategorie = await categorie.findById(categorieId);
+    if (!existingcategorie) {
+      return res.status(404).json({ error: 'categorie not found' });
+    }
+
+    const existingPermissions = await Permission.find({ _id: { $in: permissionIds } });
+    if (existingPermissions.length !== permissionIds.length) {
+      return res.status(400).json({ error: 'One or more permissions do not exist' });
+    }
+
+    // Add permissions to the category
+    existingcategorie.permissions.push(...permissionIds);
+    await existingcategorie.save();
+
+    res.status(200).json({ message: 'Permissions added to category', data: existingcategorie });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 
 
     
