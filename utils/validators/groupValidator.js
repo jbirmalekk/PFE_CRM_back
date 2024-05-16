@@ -7,7 +7,7 @@ exports.createGroupValidator = [
   check('label')
     .notEmpty()
     .withMessage('Label is required')
-    .isLength({ min: 5 })
+    .isLength({ min: 3 })
     .withMessage('Label must contain at least 3 characters')
     .custom((value, { req }) => {
       // Generate slug from label and attach it to request body

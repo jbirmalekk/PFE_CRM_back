@@ -7,8 +7,11 @@ const groupSchema = new mongoose.Schema({
     },
  
    
-  categories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Categorie' }],
-  permissions: [{
+    // categories: [{
+    //     type: mongoose.Schema.Types.ObjectId,
+    //     ref: 'Categorie'
+    //   }],
+    permissions: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Permission'
   }]

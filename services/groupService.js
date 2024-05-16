@@ -1,7 +1,7 @@
 const asyncHandler = require('express-async-handler');
 const ApiError = require('../utils/apiError');
 const Groupe = require('../models/groupModel');
-const categorie = require('../models/categorieModel');
+const Categorie = require('../models/categorieModel');
 const Permission =require('../models/permissionModel');
 const { label } = require('@hapi/joi/lib/base');
 
@@ -9,60 +9,92 @@ const { label } = require('@hapi/joi/lib/base');
 // @desc    creategroup
 // @route   post /api/auth/createGroup
 // @access  Public
+// exports.createGroup = asyncHandler(async (req, res, next) => {
+//   try {
+//       // Récupérer les IDs de catégorie et de permission depuis une source externe (ex: req.body.categorieId, req.body.permissionId)
+//       // if (!req.body.categorieId) {
+//       //   return res.status(400).json({ error: 'categorieId is required' });
+//       // } 
+//       // if (!req.body.permissionId) {
+//       //   return res.status(400).json({ error: 'categorieId is required' });
+//       // }
+
+
+//       // Créer d'abord le groupe en spécifiant les IDs de catégorie et de permission
+//       const group = await Groupe.create({
+//           label: req.body.label,
+//           categories: req.body.categorieId,
+//           permissions: req.body.permissionId,
+//       });
+
+//       // // Récupérer l'ID du groupe nouvellement créé
+//       // const groupId = group._id;
+
+//       // // Mettre à jour le groupe pour y ajouter les catégories
+//       // if (categorieId) {
+//       //     await Groupe.findByIdAndUpdate(groupId, { $push: { categories: categorieId } }, { new: true });
+//       // }
+
+//       // // Mettre à jour le groupe pour y ajouter les permissions
+//       // if (permissionId) {
+//       //     await Groupe.findByIdAndUpdate(groupId, { $push: { permissions: permissionId } }, { new: true });
+//       // }
+
+//       // // Récupérer le groupe mis à jour avec les catégories et permissions
+//       // const updatedGroup = await Groupe.findById(groupId).populate('categories').populate('permissions');
+
+//       // Répondre avec le groupe mis à jour
+//       res.status(201).json({ data: group });
+//   } catch (error) {
+//       // Passer l'erreur au middleware de gestion des erreurs
+//       next(error);
+//   }
+// });
 exports.createGroup = asyncHandler(async (req, res, next) => {
   try {
-      // Créer d'abord le groupe sans spécifier les permissions
-      const group = await Groupe.create({
-          label: req.body.label,
+      const { label, permissionId } = req.body;
+
+      // Assurez-vous que categorieId et permissionId sont des tableaux
+      //const categories = Array.isArray(categorieId) ? categorieId : [categorieId];
+      const permissions = Array.isArray(permissionId) ? permissionId : [permissionId];
+
+      // Créez le groupe avec les IDs de catégorie et de permission
+      const group = new Groupe({
+          label,
+          //categories,
+          permissions
       });
 
-      // Récupérer l'ID du groupe nouvellement créé
-      const groupId = group._id;
+      // Sauvegardez le groupe dans la base de données
+      await group.save();
+      
+      // Récupérez le groupe nouvellement créé avec les références peuplées
+      const populatedGroup = await Groupe.findById(group._id)
+          //.populate('categories')
+          .populate('permissions');
 
-      // Récupérer les IDs de catégorie depuis une source externe (ex: req.body.categorieIds)
-      let categorieIds = req.body.categorieIds; 
-      if (!Array.isArray(categorieIds)) {
-          categorieIds = [categorieIds]; // Convert to array if it's not already
-      }
-
-      // Mettre à jour le groupe pour y ajouter les catégories
-      await Groupe.findByIdAndUpdate(groupId, { $push: { categories: { $each: categorieIds } } }, { new: true });
-
-      // Récupérer les IDs de permission depuis une source externe (ex: req.body.permissionIds)
-      let permissionIds = req.body.permissionIds; 
-      if (!Array.isArray(permissionIds)) {
-          permissionIds = [permissionIds]; // Convert to array if it's not already
-      }
-
-      // Mettre à jour le groupe pour y ajouter les permissions
-      await Groupe.findByIdAndUpdate(groupId, { $push: { permissions: { $each: permissionIds } } }, { new: true });
-
-      // Récupérer le groupe mis à jour avec les catégories et permissions
-      const updatedGroup = await Groupe.findById(groupId).populate('categories').populate('permissions');
-
-      // Répondre avec le groupe mis à jour
-      res.status(201).json({ data: updatedGroup });
+      // Répondez avec le groupe peuplé
+      res.status(201).json({ data: populatedGroup });
   } catch (error) {
-      // Passer l'erreur au middleware de gestion des erreurs
       next(error);
   }
 });
 
 
+
+
 exports.getGroups = asyncHandler(async (req, res, next) => {
-    try {
-        // Your logic to fetch groups from the database
-        // For example:
-        const groupes = await Groupe.find().populate("permissions");
-  
-        // Send the retrieved groups as a JSON response
-        res.status(200).json({ data: groupes });
-    } catch (error) {
-        // Handle the error
-        console.error(error);
-        res.status(500).json({ error: 'Internal Server Error' });
-    }
-});   
+  try {
+      const groupes = await Groupe.find()
+          //.populate('categories')
+          .populate('permissions');
+      
+      res.status(200).json({ data: groupes });
+  } catch (error) {
+      next(error);
+  }
+});
+
 exports.getOneGroup = asyncHandler(async (req, res) => {
     try {
       // Get the group ID from the request parameters
@@ -103,7 +135,7 @@ exports.updateGroup = asyncHandler(async (req, res) => {
       // Extract the fields to be updated from the request body
       const updateData = {
           label: req.body.label,
-          categories: req.body.categories, // Assuming you're updating categories as well
+          //categories: req.body.categories, // Assuming you're updating categories as well
           permissions: req.body.permissions // Assuming you're updating permissions as well
       };
 
@@ -162,18 +194,22 @@ exports.updateGroup = asyncHandler(async (req, res) => {
   
 
 
-exports.linkGroupWithPermission = async (groupId, permissionId) => {
-  try {
-      // Mettre à jour le groupe pour ajouter l'ID de la permission à sa liste de permissions
-      await Groupe.findByIdAndUpdate(groupId, { $push: { permissions: permissionId } }, { new: true });
-
-      // Récupérer le groupe mis à jour avec les permissions
-      const updatedGroup = await Groupe.findById(groupId).populate('permissions');
-
-      // Retourner le groupe mis à jour
-      return updatedGroup;
-  } catch (error) {
-      // En cas d'erreur, gérer l'erreur ou la renvoyer pour une gestion ultérieure
-      throw error;
-  }
-};
+  exports.linkGroupWithPermission = async (groupId, categorieId, permissionId) => {
+    try {
+        // Mettre à jour le groupe pour ajouter l'ID de la catégorie à sa liste de catégories
+        await Groupe.findByIdAndUpdate(groupId, { $push: { categories: categorieId } }, { new: true });
+  
+        // Mettre à jour le groupe pour ajouter l'ID de la permission à sa liste de permissions
+        await Groupe.findByIdAndUpdate(groupId, { $push: { permissions: permissionId } }, { new: true });
+  
+        // Récupérer le groupe mis à jour avec les catégories et permissions
+        const updatedGroup = await Groupe.findById(groupId).populate('categories').populate('permissions');
+  
+        // Retourner le groupe mis à jour
+        return updatedGroup;
+    } catch (error) {
+        // En cas d'erreur, gérer l'erreur ou la renvoyer pour une gestion ultérieure
+        throw error;
+    }
+  };
+  

@@ -8,6 +8,7 @@ const Permission =require('../models/permissionModel');
             // Créer d'abord la permission sans groupe
             const categories = await categorie .create({
               Nom: req.body.Nom,
+             // Permission:req.body.permissionId,
                
             });
       
@@ -46,7 +47,7 @@ const Permission =require('../models/permissionModel');
     });
     exports.getcategories = asyncHandler(async (req, res, next) => {
       try {
-          const categories = await categorie.find();
+          const categories = await categorie.find().populate({path:"permissions"});
           res.status(200).json({ data: categories });
       } catch (error) {
           console.error(error);
@@ -123,7 +124,7 @@ exports.deleteOnecategorie = asyncHandler(async (req, res) => {
 
 exports.addPermissionsTocategorie = asyncHandler(async (req, res) => {
   try {
-    const { categorieId, permissionIds } = req.body;
+    const { categorieId, permissionId } = req.body;
 
     // Validate category and permission IDs
     if (!categorieId.match(/^[0-9a-fA-F]{24}$/)) {
@@ -135,16 +136,20 @@ exports.addPermissionsTocategorie = asyncHandler(async (req, res) => {
       return res.status(404).json({ error: 'categorie not found' });
     }
 
-    const existingPermissions = await Permission.find({ _id: { $in: permissionIds } });
-    if (existingPermissions.length !== permissionIds.length) {
-      return res.status(400).json({ error: 'One or more permissions do not exist' });
+    const existingPermission = await Permission.findById(permissionId);
+    if (!existingPermission) {
+      return res.status(404).json({ error: 'Permission not found' });
     }
 
-    // Add permissions to the category
-    existingcategorie.permissions.push(...permissionIds);
-    await existingcategorie.save();
+    // Add permission to the category if it's not already added
+    if (!existingcategorie.permissions.includes(permissionId)) {
+      existingcategorie.permissions.push(permissionId);
+      await existingcategorie.save();
 
-    res.status(200).json({ message: 'Permissions added to category', data: existingcategorie });
+      res.status(200).json({ message: 'Permission added to category', data: existingcategorie });
+    } else {
+      res.status(400).json({ error: 'Permission already exists in category' });
+    }
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -152,5 +157,3 @@ exports.addPermissionsTocategorie = asyncHandler(async (req, res) => {
 });
 
 
-
-    
