@@ -1,20 +1,22 @@
 // factory.js
 const asyncHandler = require('express-async-handler');
 const bcrypt = require('bcrypt');
+const Group = require('../models/groupModel');
+const Permissions = require('../models/permissionModel');
 exports.createOne = (Model) =>
   asyncHandler(async (req, res) => {
     try {
-      // Ensure that req.body contains the required fields
-     //   console.log('req', req)
-      const firstname = req.body.firstname;
-      const lastname = req.body.lastname;
-      const email = req.body.email;
-      const password = req.body.password;
-      const position = req.body.position;
+      const { firstname, lastname, email, password, position, groupId } = req.body;
 
       // Validate required fields
-      if (!firstname || !lastname || !email || !password || !position) {
+      if (!firstname || !lastname || !email || !password || !position || !groupId) {
         return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      const group = await Group.findById(groupId);
+
+      if (!group) {
+        return res.status(404).json({ error: 'Group not found' });
       }
 
       // Create the user using the provided details
@@ -24,14 +26,33 @@ exports.createOne = (Model) =>
         email,
         password,
         position,
+        groupId
       });
 
-      res.status(201).json({ data: newUser });
+      // Respond with the newly created user data including group info
+      res.status(201).json({
+        data: {
+          _id: newUser._id,
+          firstname: newUser.firstname,
+          lastname: newUser.lastname,
+          email: newUser.email,
+          position: newUser.position,
+          groups: {
+            _id: group._id,
+            name: group.name,
+          },
+          createdAt: newUser.createdAt,
+          updatedAt: newUser.updatedAt
+        }
+      });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Internal Server Error' });
     }
   });
+
+
+
 exports.getAll = (Model) =>
   asyncHandler(async (req, res) => {
     try {
@@ -50,6 +71,7 @@ exports.getOne = (Model) =>
     try {
       // Get the user ID from the request parameters
       const userId = req.params.id;
+     
 
       // Validate that the userId is a valid MongoDB ObjectId
       if (!userId.match(/^[0-9a-fA-F]{24}$/)) {
@@ -92,6 +114,7 @@ exports.updateOne = (Model) =>
         lastname: req.body.lastname,
         email: req.body.email,
         position: req.body.position,
+        
       };
 
       // Check if the password field is present in the request body
@@ -151,6 +174,39 @@ exports.deleteOne = (Model) =>
 
       // Send the deleted user as a JSON response
       res.status(200).json({ message: 'User deleted',data: { _id: userId } });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'Internal Server Error' });
+    }
+  });
+
+  exports.getUserByIdWithGroupsAndPermissions = (Model) =>
+  asyncHandler(async (req, res) => {
+    try {
+      // Get the user ID from the request parameters
+      const userId = req.params.id;
+      console.log('userId', userId)
+      // Validate that the userId is a valid MongoDB ObjectId
+      if (!userId.match(/^[0-9a-fA-F]{24}$/)) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+      }
+
+      // Fetch the user by ID using the provided Model and populate groups with permissions
+      const user = await Model.findById(userId)
+        .populate({
+          path: 'groupes',
+          populate: {
+            path: 'permissions'
+          }
+        });
+
+      // Check if the user exists
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      // Send the retrieved user as a JSON response
+      res.status(200).json({ data: user });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Internal Server Error' });

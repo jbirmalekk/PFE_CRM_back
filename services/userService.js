@@ -18,7 +18,8 @@ exports.createUser = factory.createOne(User);
 // @access  Private/Admin
 exports.deleteOneUser = factory.deleteOne(User);
 
-exports.updateOneUser = factory.updateOne (User);
+exports.updateOneUser = factory.updateOne(User);
+exports.getUserByIdWithGroupsAndPermissions= factory.getUserByIdWithGroupsAndPermissions (User);
 
 module.exports = {
     createUser: exports.createUser,
@@ -26,4 +27,6 @@ module.exports = {
     getOneUser: exports.getOneUser,
     deleteOneUser: exports.deleteOneUser,
     updateOneUser:exports.updateOneUser,
+    getUserByIdWithGroupsAndPermissions: exports.getUserByIdWithGroupsAndPermissions,
+      
 };

@@ -35,6 +35,8 @@ const userSchema = new mongoose.Schema(
             default: true,
             required: false
         }, 
+     
+
         passwordChangedAt: {
             type: Date,
             required: false,
@@ -47,6 +49,8 @@ const userSchema = new mongoose.Schema(
             type: Date,
             required: false,
           },
+          groups: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Group' }],
+        
         // verificationToken: {
         //     type: String,
         //     required: true,

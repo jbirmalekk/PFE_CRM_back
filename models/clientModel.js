@@ -28,7 +28,7 @@ const clientSchema = new mongoose.Schema({
     },
    
  
-    
+    responsableid: { type: mongoose.Schema.Types.ObjectId, ref: 'Responsable', required: true },
 },
     { timestamps: true });
 

@@ -14,6 +14,7 @@ const {
     createClient,
     updateClient,
     deleteClient,
+    
 
 
 
@@ -25,5 +26,6 @@ router.route('/:id').get(getOneClientValidator, getClientById);
 router.route('/createClient').post(createClientValidator,createClient);
 router.route('/updateClient/:id').put(updateOneClientValidator,updateClient);
 router.route('/deleteClient/:id').delete( deleteOneClientValidator,deleteClient);
+
 
 module.exports = router;
