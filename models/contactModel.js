@@ -10,7 +10,7 @@ const contactSchema = new mongoose.Schema({
         required: true,
     }, 
    
- 
+    responsableid: { type: mongoose.Schema.Types.ObjectId, ref: 'Responsable', required: true },
     
 },
     { timestamps: true });

@@ -8,7 +8,7 @@ exports.createresponsable = asyncHandler(async (req, res, next) => {
         nom:req.body.nom,
         prenom:req.body.prenom,
         fonction:req.body.fonction,
-        contactid: req.body.contactid
+        clientid: req.body.clientid
         
 
       });
@@ -64,7 +64,7 @@ exports.updateResponsable = asyncHandler(async (req, res) => {
             nom: req.body.nom,
             prenom: req.body.prenom,
             fonction: req.body. fonction,
-            contactid: req.body.contactid
+            clientid: req.body.clientid
          
         };
     

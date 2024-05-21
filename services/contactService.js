@@ -7,6 +7,7 @@ exports.createcontact = asyncHandler(async (req, res, next) => {
       const contacts =await contact.create({
         type:req.body.type,
         contact:req.body.contact,
+        responsableid: req.body.responsableid 
        
         
         
@@ -63,7 +64,7 @@ exports.updatecontact = asyncHandler(async (req, res) => {
         const updateData = {
             type: req.body.type,
             contact: req.body.contact,
-            
+            responsableid: req.body.responsableid 
          
         };
     

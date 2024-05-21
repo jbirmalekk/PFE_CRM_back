@@ -12,7 +12,7 @@ exports.createClient = asyncHandler(async (req, res, next) => {
           email: req.body.email,
           telephone: req.body.telephone,
           entreprise: req.body.entreprise,
-          responsableid: req.body.responsableid  // Adding responsableid here
+     // Adding responsableid here
       });
       res.status(201).json({ data: clients });
   } catch (error) {
@@ -70,7 +70,7 @@ exports.updateClient = asyncHandler(async (req, res) => {
             email:req.body.email,
             telephone:req.body.telephone,
             entreprise:req.body.entreprise,
-            responsableid: req.body.responsableid 
+           
         
         };
     

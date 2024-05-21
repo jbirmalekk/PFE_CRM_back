@@ -14,8 +14,8 @@ const responsableSchema = new mongoose.Schema({
         required: true,
     }, 
     
-    contactid: { type: mongoose.Schema.Types.ObjectId, ref: 'contact', required: true }
-    
+
+    clientid: { type: mongoose.Schema.Types.ObjectId, ref: 'client', required: true },
 },
     { timestamps: true });
 
