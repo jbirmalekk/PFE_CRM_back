@@ -18,7 +18,7 @@ const Permission =require('../models/permissionModel');
             // Passer l'erreur au middleware de gestion des erreurs
             next(error);
         }
-      });
+    });
       
       exports.getOnecategorie = asyncHandler(async (req, res) => {
         try {
