@@ -5,28 +5,41 @@ const Groupe = require('../models/groupModel');0
 const Categorie = require('../models/categorieModel');
 
 // Create a new permission
-exports.createPermission = asyncHandler(async (req, res, next) => {
+exports.createPermission = asyncHandler(async (req, res) => {
   try {
-    // Check if categorieId is provided in the request body
-    if (!req.body.categorieId) {
-      return res.status(400).json({ error: 'categorieId is required' });
+    const { designation, description, active, categorieId } = req.body;
+
+    if (!categorieId.match(/^[0-9a-fA-F]{24}$/)) {
+      return res.status(400).json({ error: 'Invalid categorie ID' });
     }
 
-    // Create the permission with the provided categorieId
-    const permission = await Permission.create({
-      designation: req.body.designation,
-      description: req.body.description,
-      active: req.body.active !== undefined ? req.body.active : false,
-      categorie: req.body.categorieId // Assign categorieId to the permission
-    });
+    const existingCategorie = await Categorie.findById(categorieId);
+    if (!existingCategorie) {
+      return res.status(404).json({ error: 'Categorie not found' });
+    }
 
-    // Respond with the newly created permission
-    res.status(201).json({ data: permission });
+    const newPermission = new Permission({
+      designation,
+      description,
+      active,
+      categorie: categorieId, // Ensure the category ID is correctly saved
+    });
+    await newPermission.save();
+
+    existingCategorie.permissions.push(newPermission._id);
+    await existingCategorie.save();
+
+    res.status(201).json({
+      message: 'Permission created and added to category',
+      data: newPermission,
+    });
   } catch (error) {
-    // Pass the error to the error handling middleware
-    next(error);
+    console.error('Error during permission creation:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
   }
 });
+
+
 
 
 
@@ -60,13 +73,14 @@ exports.getOnePermission = asyncHandler(async (req, res) => {
 // Get all permissions
 exports.getPermissions = asyncHandler(async (req, res, next) => {
   try {
-    const permissions = await Permission.find().populate({ path: "categorie" });
+    const permissions = await Permission.find().populate('categorie');
     res.status(200).json({ data: permissions });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
+
 
 exports.updateOnePermission = asyncHandler(async (req, res) => {
   try {
