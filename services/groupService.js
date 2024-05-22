@@ -135,9 +135,13 @@ exports.updateGroup = asyncHandler(async (req, res) => {
       // Extract the fields to be updated from the request body
       const updateData = {
           label: req.body.label,
-          //categories: req.body.categories, // Assuming you're updating categories as well
-          permissions: req.body.permissions // Assuming you're updating permissions as well
       };
+
+      // If permissionId is provided in the request body, convert it to an array if it's not already
+      const permissionId = req.body.permissionId;
+      if (permissionId) {
+          updateData.permissions = Array.isArray(permissionId) ? permissionId : [permissionId];
+      }
 
       // Log the update data
       console.log('Update Data:', updateData);
@@ -165,6 +169,7 @@ exports.updateGroup = asyncHandler(async (req, res) => {
       res.status(500).json({ error: 'Internal Server Error' });
   }
 });
+
 
   exports.deleteOneGroup = asyncHandler(async (req, res) => {
     try {
