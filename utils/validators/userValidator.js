@@ -218,6 +218,18 @@ exports.chnageUserPasswordValidatorFunction = (req, res, next) => {
   next();
 };
 
+exports.getUserWithGroupsAndPermissionsValidator = [
+  check('id')
+    .notEmpty()
+    .withMessage('User ID required')
+    .isLength({ min: 24, max: 24 })
+    .withMessage('Invalid user ID length (should be 24 characters)')
+    .isMongoId()
+    .withMessage('Invalid user ID format'),
+
+  validatorMiddleware,
+];
+
 exports.deleteUserValidator = [
   check('id')
     .notEmpty()
@@ -237,4 +249,6 @@ module.exports = {
     checkPassword:exports.checkPassword,
     chnageUserPasswordValidator:exports.chnageUserPasswordValidator,
     chnageUserPasswordValidator: exports.chnageUserPasswordValidatorFunction,
+    getUserWithGroupsAndPermissionsValidator:exports.getUserWithGroupsAndPermissionsValidator,
+
 };

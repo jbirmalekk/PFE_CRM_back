@@ -2,6 +2,10 @@ const express = require('express');
 const router = express.Router();
 router.use(express.urlencoded({ extended: true }));
 
+
+
+
+
 const {
     createUserValidator,
     getUserValidator,
@@ -9,6 +13,7 @@ const {
     deleteUserValidator,
     checkPassword,
     chnageUserPasswordValidator,
+    getUserWithGroupsAndPermissionsValidator ,
 } = require('../utils/validators/userValidator');
 const {
     getUsers,
@@ -16,18 +21,21 @@ const {
     createUser,
     updateOneUser,
     deleteOneUser,
+    getUserByIdWithGroupsAndPermissions,
 } = require('../services/userService');
 
 
 
-// Specific routes first
-router.route('/:id').get(getUserValidator, getOneUser);
+
+router.route('/:id').get(getOneUser);
+
+
 router.route('/').get(getUsers);
 
 // Routes with validation
 router.route('/addUser').post(createUserValidator, createUser);
-//router.route('/update/:id').put(updateUserValidator,chnageUserPasswordValidator , updateOneUser);
-//router.route('/updatePas/:id').put(chnageUserPasswordValidator , updateOneUser);
+router.route('/update/:id').put(updateUserValidator,chnageUserPasswordValidator , updateOneUser);
+router.route('/updatePas/:id').put(chnageUserPasswordValidator , updateOneUser);
 
 
 router.route('/update/:id').put(

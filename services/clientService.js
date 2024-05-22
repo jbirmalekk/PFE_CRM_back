@@ -4,23 +4,22 @@ const ApiError = require('../utils/apiError');
 const client = require('../models/clientModel');
 
 exports.createClient = asyncHandler(async (req, res, next) => {
-    try{
-      const clients=await client.create({
-        nom:req.body.nom,
-        prenom:req.body.prenom,
-        adresse:req.body.adresse,
-        email:req.body.email,
-        telephone:req.body.telephone,
-        entreprise:req.body.entreprise,
-        
-
+  try {
+      const clients = await client.create({
+          nom: req.body.nom,
+          prenom: req.body.prenom,
+          adresse: req.body.adresse,
+          email: req.body.email,
+          telephone: req.body.telephone,
+          entreprise: req.body.entreprise,
+     // Adding responsableid here
       });
-      res.status(201).json({data: clients});
-
-    }catch(error){
-        next(error);
-    }
+      res.status(201).json({ data: clients });
+  } catch (error) {
+      next(error);
+  }
 });
+
       
 exports.getAllClients = asyncHandler(async (req, res) => {
     try {
@@ -71,6 +70,7 @@ exports.updateClient = asyncHandler(async (req, res) => {
             email:req.body.email,
             telephone:req.body.telephone,
             entreprise:req.body.entreprise,
+           
         
         };
     
