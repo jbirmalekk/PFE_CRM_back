@@ -4,24 +4,51 @@ const bcrypt = require('bcrypt');
 const Groupe = require('../models/groupModel');
 const Permissions = require('../models/permissionModel');
 const User = require('../models/userModel');
+
+const Group = require('../models/groupModel');
+const permissions = require('../models/permissionModel');
+const categories =require('../models/categorieModel');
+
+
 exports.createOne = (Model) =>
   asyncHandler(async (req, res) => {
     try {
       const { firstname, lastname, email, password, position, groupId } = req.body;
 
+
      
       if (!groupId.match(/^[0-9a-fA-F]{24}$/)) {
         return res.status(400).json({ error: 'Invalid group ID' });
+      // Validate required fields
+      if (!firstname || !lastname || !email || !password || !position || !groupId) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      const group = await Group.findById(groupId)
+        .populate({
+          path: 'categories',
+          populate: {
+            path: 'permissions'
+          }
+        })
+        .populate('permissions');
+
+      if (!group) {
+        return res.status(404).json({ error: 'Group not found' });
+
       }
   
      
+
+      // Hash the password
+      const hashedPassword = await bcrypt.hash(password, 12);
 
       // Create the user using the provided details
       const newUser = await Model.create({
         firstname,
         lastname,
         email,
-        password,
+        password: hashedPassword,
         position,
         groupes: groupId,
       });
@@ -31,17 +58,33 @@ exports.createOne = (Model) =>
       
       // Respond with the newly created user data including group info
       res.status(201).json({
+
         message: 'User created and added to group',
         user: populatedUser,
         
+
+        data: {
+          _id: newUser._id,
+          firstname: newUser.firstname,
+          lastname: newUser.lastname,
+          email: newUser.email,
+          position: newUser.position,
+          groups: {
+            _id: group._id,
+            label: group.label,
+            categories: group.categories,
+            permissions: group.permissions
+          },
+          createdAt: newUser.createdAt,
+          updatedAt: newUser.updatedAt
+        }
+
       });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Internal Server Error' });
     }
   });
-
-
 
 exports.getAll = (Model) =>
   asyncHandler(async (req, res) => {
@@ -62,32 +105,38 @@ exports.getAll = (Model) =>
 exports.getOne = (Model) =>
   asyncHandler(async (req, res) => {
     try {
-      // Get the user ID from the request parameters
       const userId = req.params.id;
-     
 
-      // Validate that the userId is a valid MongoDB ObjectId
       if (!userId.match(/^[0-9a-fA-F]{24}$/)) {
         return res.status(400).json({ error: 'Invalid user ID' });
       }
 
-      // Fetch the user by ID
-      const user = await Model.findById(userId);
+      const user = await Model.findById(userId)
+        .populate({
+          path: 'groupId',
+          populate: [
+            {
+              path: 'categories',
+              populate: {
+                path: 'permissions'
+              }
+            },
+            {
+              path: 'permissions'
+            }
+          ]
+        });
 
-      // Check if the user exists
       if (!user) {
         return res.status(404).json({ error: 'User not found' });
       }
 
-      // Send the retrieved user as a JSON response
       res.status(200).json({ data: user });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: 'Internal Server Error' });
     }
-});
-
-
+  });
 
 
 exports.updateOne = (Model) =>
