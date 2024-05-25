@@ -49,7 +49,10 @@ const userSchema = new mongoose.Schema(
             type: Date,
             required: false,
           },
-          groups: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Group' }],
+        groupes:[{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Groupe"
+        }],
         
         // verificationToken: {
         //     type: String,
