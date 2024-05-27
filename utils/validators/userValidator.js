@@ -3,6 +3,7 @@ const User = require('../../models/userModel');
 const { check, validationResult } = require('express-validator');
 const slugify = require('slugify');
 const bcrypt = require('bcrypt');
+const Groupe = require('../../models/groupModel');
 
 exports.createUserValidator = [
   check('firstname')
@@ -53,14 +54,19 @@ exports.createUserValidator = [
   check('passwordConfirm')
     .notEmpty()
     .withMessage('Password confirmation required'),
-  // Generate verification token
-  // (req, res, next) => {
-  //   if (!req.body.verificationToken) {
-  //     req.body.verificationToken = crypto.randomBytes(32).toString('hex');
-  //   }
-  //   next();
-  // },
 
+  check('groupId') // Validation for categorie ID
+    .notEmpty()
+    .withMessage('group ID required')
+    .isMongoId() // Ensure it's a valid MongoDB ObjectId
+    .withMessage('Invalid group ID')
+    .custom(async (value) => {
+      // Validate that the group ID exists in the database
+      const groupes = await Groupe.findById(value);
+      if (!groupes) {
+        throw new Error('groupes not found');
+      }
+    }),
   validatorMiddleware,
 ];
 
@@ -76,160 +82,159 @@ exports.getUserValidator = [
   validatorMiddleware,
 ];
 
-exports.updateUserValidator = [
-  check('id')
-    .notEmpty()
-    .withMessage('User ID required')
-    .isLength({ min: 24, max: 24 })
-    .withMessage('Invalid user ID length (should be 24 characters)')
-    .isMongoId()
-    .withMessage('Invalid user ID format'),
-    check('firstname')
-    .optional()
-    .custom((val, { req }) => {
-      if (val && req.body.password) {
-        req.body.slug = slugify(val);
-        return true;
-      } else if (val) {
-        req.body.slug = slugify(val);
-        throw new Error('Please enter your current password to update name');
-      } else {
-        return true;
-      }
-    }),
-    check('lastname')
-    .optional()
-    .custom((val, { req }) => {
-      if (val && req.body.password) {
-        req.body.slug = slugify(val);
-        return true;
-      } else if (val) {
-        req.body.slug = slugify(val);
-        throw new Error('Please enter your current password to update name');
-      } else {
-        return true;
-      }
-    }),
-   check('email')
-    .optional() 
-    .isEmail()
-    .withMessage('Invalid email address')
-    .custom((val, { req }) => {
-      if (val && req.body.password) {
-        return User.findOne({ email: val }).then((user) => {
-          if (user) {
-            return Promise.reject(new Error('E-mail already in user'));
-          }
-        });
-      } else if (val) {
-        return User.findOne({ email: val }).then((user) => {
-          if (user) {
-            throw new Error('Please enter your current password to update email');
-          }
-        });
-      } else {
-        return true;
-      }
-    }),
-
-  validatorMiddleware,
-];
-exports.checkPassword = async (req, res, next) => {
+exports.updateUserValidator =async (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
   }
 
-  const user = await User.findById(req.params.id);
-  if (!user) {
-    return res.status(404).json({ message: 'User not found' });
-  }
-
-  if (req.body.password) {
-    // Verify password
-    const isCorrectPassword = await bcrypt.compare(
-      req.body.password,
-      user.password
-    );
-    if (!isCorrectPassword) {
-      return res.status(400).json({ message: 'Please enter your password' });
+  try {
+    // Retrieve the user from the database based on id
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
     }
-  }
 
-  next();
+    // Check if the user provided both a new password and a current password
+    const { firstname, lastname, email, currentPassword, newPassword, confirmPassword } = req.body;
+
+    if ((firstname || lastname || email) && currentPassword) {
+      // Update user information
+
+      // Validate and update firstname if provided
+      if (firstname) {
+        req.body.slug = slugify(firstname);
+      }
+
+      // Validate and update lastname if provided
+      if (lastname) {
+        req.body.slug = slugify(lastname);
+      }
+
+      // Validate and update email if provided
+      if (email) {
+        // Check if the provided email is already in use by another user
+        const existingUser = await User.findOne({ email });
+        if (existingUser && req.params.id !== existingUser._id.toString()) {
+          throw new Error('Email already in use');
+        }
+      }
+
+      // Check if the current password provided by the user is correct
+      const isCorrectPassword = await bcrypt.compare(currentPassword, user.password);
+      if (!isCorrectPassword) {
+        return res.status(400).json({ message: 'Incorrect current password' });
+      }
+
+      // Update user's password if newPassword is provided
+      if (newPassword && newPassword !== confirmPassword) {
+        return res.status(400).json({ message: 'Password confirmation incorrect' });
+      }
+
+      // If all checks pass, proceed to the next middleware
+      req.user = user; // Attach user object to request for use in subsequent middleware
+      next();
+    } else if (currentPassword && newPassword && confirmPassword) {
+      // Change user's password
+
+      // Check if the current password provided by the user is correct
+      const isCorrectPassword = await bcrypt.compare(currentPassword, user.password);
+      if (!isCorrectPassword) {
+        return res.status(400).json({ message: 'Incorrect current password' });
+      }
+
+      // Check if the password confirmation matches the new password
+      if (newPassword !== confirmPassword) {
+        return res.status(400).json({ message: 'Password confirmation incorrect' });
+      }
+
+      // If all checks pass, proceed to the next middleware
+      req.user = user; // Attach user object to request for use in subsequent middleware
+      next();
+    } else {
+      return res.status(400).json({ message: 'Invalid request. Please provide necessary fields.' });
+    }
+  } catch (error) {
+    // Handle any unexpected errors
+    console.error(error);
+    return res.status(500).json({ message: 'Internal Server Error' });
+  }
 };
 
-exports.chnageUserPasswordValidator = [
-  check('id')
-    .notEmpty()
-    .withMessage('User ID required'),
-  check("currentPassword")
-    .notEmpty()
-    .withMessage('You must enter your current password'),
-  check('passwordConfirm')
-    .notEmpty()
-    .withMessage('You must enter the password confirm'),
-  check('password')
-    .notEmpty()
-    .withMessage('You must enter new password')
-    .custom(async (password, { req }) => {
-      // Retrieve user from database based on id
-      const user = await User.findById(req.params.id);
-      if (!user) {
-        throw new Error('User not found');
-      }
 
-      // Verify current password
-      const isCorrectPassword = await bcrypt.compare(
-        req.body.currentPassword,
-        user.password
-      );
-      if (!isCorrectPassword) {
-        throw new Error('Incorrect current password');
-      }
-
-      // Verify password confirmation
-      if (password !== req.body.passwordConfirm) {
-        throw new Error('Password confirmation incorrect');
-      }
-
-      return true;
-    }),
-
-  validatorMiddleware,
-];
-
-exports.chnageUserPasswordValidatorFunction = (req, res, next) => {
+exports.updateAdminUserValidator = async (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
   }
 
-  // If the user did not provide a password confirm, return an error message
-  if (!req.body.passwordConfirm) {
-    return res.status(400).json({ message: 'You must enter the password confirm' });
-  }
+  try {
+    // Retrieve the user from the database based on id
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
 
-  // If the user did not provide a new password or current password, return an error message
-  if (!req.body.password || !req.body.currentPassword) {
-    return res.status(400).json({ message: 'You must enter both a new password and a current password' });
-  }
+    // Check if at least one field to update is provided
+    const { firstname, lastname, email, groupId, newPassword } = req.body;
 
-  next();
+    if (firstname || lastname || email || groupId || newPassword) {
+      // Create updateData object to store the fields to be updated
+      const updateData = {};
+
+      // Update user information
+
+      // Validate and update firstname if provided
+      if (firstname) {
+        updateData.firstname = firstname;
+        updateData.slug = slugify(firstname);
+      }
+
+      // Validate and update lastname if provided
+      if (lastname) {
+        updateData.lastname = lastname;
+        updateData.slug = slugify(lastname);
+      }
+
+      // Validate and update email if provided
+      if (email) {
+        // Check if the provided email is already in use by another user
+        const existingUser = await User.findOne({ email });
+        if (existingUser && req.params.id !== existingUser._id.toString()) {
+          return res.status(400).json({ message: 'Email already in use' });
+        }
+        updateData.email = email;
+      }
+
+      // Update groupId if provided
+      if (groupId) {
+        updateData.groupes = [groupId]; // Update groupes field with new groupId
+      }
+
+      // Update password if provided
+      if (newPassword) {
+        const hashedPassword = await bcrypt.hash(newPassword, 8);
+        updateData.password = hashedPassword;
+      }
+
+      // Save the updated user to the database
+      const updatedUser = await User.findByIdAndUpdate(
+        req.params.id, 
+        updateData, 
+        { new: true }
+      ).populate('groupes');
+
+      // Return the updated user data in the response
+      return res.status(200).json({ message: 'User updated successfully', user: updatedUser });
+    } else {
+      return res.status(400).json({ message: 'Invalid request. Please provide necessary fields.' });
+    }
+  } catch (error) {
+    // Handle any unexpected errors
+    console.error(error);
+    return res.status(500).json({ message: 'Internal Server Error' });
+  }
 };
-
-exports.getUserWithGroupsAndPermissionsValidator = [
-  check('id')
-    .notEmpty()
-    .withMessage('User ID required')
-    .isLength({ min: 24, max: 24 })
-    .withMessage('Invalid user ID length (should be 24 characters)')
-    .isMongoId()
-    .withMessage('Invalid user ID format'),
-
-  validatorMiddleware,
-];
-
 exports.deleteUserValidator = [
   check('id')
     .notEmpty()
@@ -241,14 +246,12 @@ exports.deleteUserValidator = [
 
   validatorMiddleware,
 ];
+
 module.exports = {
     createUserValidator: exports.createUserValidator,
     getUserValidator: exports.getUserValidator,
     deleteUserValidator: exports.deleteUserValidator,
     updateUserValidator:exports.updateUserValidator,
-    checkPassword:exports.checkPassword,
-    chnageUserPasswordValidator:exports.chnageUserPasswordValidator,
-    chnageUserPasswordValidator: exports.chnageUserPasswordValidatorFunction,
-    getUserWithGroupsAndPermissionsValidator:exports.getUserWithGroupsAndPermissionsValidator,
+    updateAdminUserValidator: exports.updateAdminUserValidator,
 
 };

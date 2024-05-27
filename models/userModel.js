@@ -1,8 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
-
-
 const userSchema = new mongoose.Schema(
     {
         firstname: {
@@ -51,17 +49,10 @@ const userSchema = new mongoose.Schema(
             type: Date,
             required: false,
           },
-          groups: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Group' }],
-          categories:[{
+        groupes:[{
             type: mongoose.Schema.Types.ObjectId,
-           ref: "Categorie"
-       }],
-        permissions: [{
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'Permission'
+            ref: "Groupe"
         }],
-
-        groupId: { type: mongoose.Schema.Types.ObjectId, ref: 'Group' },
         
         // verificationToken: {
         //     type: String,

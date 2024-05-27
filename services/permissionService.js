@@ -1,7 +1,7 @@
 const asyncHandler = require('express-async-handler');
 const ApiError = require('../utils/apiError');
 const Permission = require('../models/permissionModel');
-const Groupe = require('../models/groupModel');0
+const Groupe = require('../models/groupModel');
 const Categorie = require('../models/categorieModel');
 
 // Create a new permission
