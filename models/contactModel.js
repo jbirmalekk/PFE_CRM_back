@@ -9,8 +9,12 @@ const contactSchema = new mongoose.Schema({
         type: String,
         required: true,
     }, 
+    responsables:[{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "responsable"
+    }],
    
-    responsableid: { type: mongoose.Schema.Types.ObjectId, ref: 'Responsable', required: true },
+    
     
 },
     { timestamps: true });

@@ -13,9 +13,13 @@ const responsableSchema = new mongoose.Schema({
         type: String,
         required: true,
     }, 
+    client:[{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Client"
+    }],
+   
     
-
-    clientid: { type: mongoose.Schema.Types.ObjectId, ref: 'client', required: true },
+    
 },
     { timestamps: true });
 

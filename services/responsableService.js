@@ -1,6 +1,7 @@
 const asyncHandler = require('express-async-handler');
 const ApiError = require('../utils/apiError');
 const responsable = require('../models/responsableModel');
+const Client = require('../models/clientModel');
 
 exports.createresponsable = asyncHandler(async (req, res, next) => {
     try{
@@ -8,7 +9,7 @@ exports.createresponsable = asyncHandler(async (req, res, next) => {
         nom:req.body.nom,
         prenom:req.body.prenom,
         fonction:req.body.fonction,
-        clientid: req.body.clientid
+        client: req.body.clientid
         
 
       });
@@ -20,7 +21,7 @@ exports.createresponsable = asyncHandler(async (req, res, next) => {
 
     exports.getresponsbles = asyncHandler(async (req, res) => {
         try {
-            const responsables = await responsable.find();
+            const responsables = await responsable.find().populate('client');;
             res.status(200).json({ data: responsables });
         } catch (error) {
             console.error(error);
@@ -64,7 +65,7 @@ exports.updateResponsable = asyncHandler(async (req, res) => {
             nom: req.body.nom,
             prenom: req.body.prenom,
             fonction: req.body. fonction,
-            clientid: req.body.clientid
+            client: req.body.clientid
          
         };
     

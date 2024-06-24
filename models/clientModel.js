@@ -26,7 +26,10 @@ const clientSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-   
+    // responsables:[{
+    //     type: mongoose.Schema.Types.ObjectId,
+    //     ref: "responsable"
+    // }],
  
 
 },

@@ -176,9 +176,9 @@ exports.updateAdminUserValidator = async (req, res, next) => {
     }
 
     // Check if at least one field to update is provided
-    const { firstname, lastname, email, groupId, newPassword } = req.body;
+    const { firstname, lastname, email, position,groupId, newPassword } = req.body;
 
-    if (firstname || lastname || email || groupId || newPassword) {
+    if (firstname || lastname || email || position||groupId || newPassword) {
       // Create updateData object to store the fields to be updated
       const updateData = {};
 
@@ -204,6 +204,10 @@ exports.updateAdminUserValidator = async (req, res, next) => {
           return res.status(400).json({ message: 'Email already in use' });
         }
         updateData.email = email;
+      }
+      if (position) {
+        updateData.position = position;
+        updateData.slug = slugify(position);
       }
 
       // Update groupId if provided

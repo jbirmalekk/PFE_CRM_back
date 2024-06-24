@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const {
-    createClientValidator,
+    // createClientValidator,
     getOneClientValidator,
     updateOneClientValidator,
     deleteOneClientValidator,
@@ -14,6 +14,7 @@ const {
     createClient,
     updateClient,
     deleteClient,
+    getAllClientsWithDetails,
     
 
 
@@ -22,8 +23,9 @@ const {
 
 // Routes pour les clients
 router.route('/').get( getAllClients);
+router.get('/clients', getAllClientsWithDetails);
 router.route('/:id').get(getOneClientValidator, getClientById);
-router.route('/createClient').post(createClientValidator,createClient);
+router.route('/createClient').post(createClient);
 router.route('/updateClient/:id').put(updateOneClientValidator,updateClient);
 router.route('/deleteClient/:id').delete( deleteOneClientValidator,deleteClient);
 

@@ -1,34 +1,32 @@
 const asyncHandler = require('express-async-handler');
 const ApiError = require('../utils/apiError');
 const contact = require('../models/contactModel');
+const responsable = require ('../models/responsableModel');
 
 exports.createcontact = asyncHandler(async (req, res, next) => {
-    try{
-      const contacts =await contact.create({
-        type:req.body.type,
-        contact:req.body.contact,
-        responsableid: req.body.responsableid 
-       
-        
-        
-
-      });
-      res.status(201).json({data: contacts});
-
-    }catch(error){
+    try {
+        const contactData = {
+            type: req.body.type,
+            contact: req.body.contact,
+            responsables: req.body.responsableid // Assume this is an array
+        };
+        const contacts =await contact.create(contactData);
+        res.status(201).json({ data: contacts });
+    } catch (error) {
         next(error);
-    }});
+    }
+});
 
-    exports.getcontacts = asyncHandler(async (req, res) => {
+exports.getcontacts = asyncHandler(async (req, res) => {
         try {
-            contacts = await contact.find();
+            const contacts = await contact.find().populate('responsables');;
             res.status(200).json({ data: contacts });
         } catch (error) {
             console.error(error);
             res.status(500).json({ error: 'Internal Server Error' });
         }
     
-    });
+});
     
 exports.getcontactById = asyncHandler(async (req, res) => {
     try {
@@ -38,7 +36,7 @@ exports.getcontactById = asyncHandler(async (req, res) => {
             return res.status(400).json({ error: 'Invalid contact ID' });
         }
 
-        const contacts = await contact.findById(contactId);
+        const contacts = await contact.findById(contactId).populate('responsables');;
 
         if (!contact) {
             return res.status(404).json({ error: 'Rcontact not found' });
@@ -64,7 +62,7 @@ exports.updatecontact = asyncHandler(async (req, res) => {
         const updateData = {
             type: req.body.type,
             contact: req.body.contact,
-            responsableid: req.body.responsableid 
+            responsables: req.body.responsableid 
          
         };
     
@@ -76,7 +74,7 @@ exports.updatecontact = asyncHandler(async (req, res) => {
           { _id: contactId },
           { $set: updateData },
           { new: true } // Returns the modified document
-        );
+        ).populate('responsables');
     
         // Log the result of the update operation
         console.log('Update Result:', updatecontact );
