@@ -10,11 +10,11 @@ const evenementSchema = new mongoose.Schema({
         required: true,
     }, 
     dateDebut: {
-        type: Date,
+        type: String,
         required: true,
     },
     dateFin: {
-        type: Date,
+        type: String,
         required: true,
     },
     heureDebut: {
