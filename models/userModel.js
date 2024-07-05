@@ -53,6 +53,11 @@ const userSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "Groupe"
         }],
+        crm: [{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Crm",
+            required: true,
+        }],
         
         // verificationToken: {
         //     type: String,

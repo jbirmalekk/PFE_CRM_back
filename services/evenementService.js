@@ -7,10 +7,9 @@ exports.createEvenement = asyncHandler(async (req, res, next) => {
         const evenements = await evenement.create({
             designationEv: req.body.designationEv,
             descriptionEv: req.body.descriptionEv,
-            dateDebut: req.body.dateDebut,
-            heureDebut: req.body.heureDebut,
-            dateFin: req.body.dateFin,
-            heureFin: req.body.heureFin
+            delai: req.body.delai,
+            avancement: req.body.avancement,
+            order: req.body.order,
         });
         res.status(201).json({ data: evenements });
     } catch (error) {
@@ -62,10 +61,9 @@ exports.updateEvenement = asyncHandler(async (req, res) => {
         const updateData = {
             designationEv: req.body.designationEv,
             descriptionEv: req.body.descriptionEv,
-            dateDebut: req.body.dateDebut,
-            heureDebut: req.body.heureDebut,
-            dateFin: req.body.dateFin,
-            heureFin: req.body.heureFin
+            delai: req.body.delai,
+            avancement: req.body.avancement,
+            order: req.body.order,
         };
 
         console.log('Update Data:', updateData);

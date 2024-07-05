@@ -9,22 +9,24 @@ const evenementSchema = new mongoose.Schema({
         type: String,
         required: true,
     }, 
-    dateDebut: {
+    delai: {
         type: String,
         required: true,
     },
-    dateFin: {
-        type: String,
+    avancement: {
+        type: Number,  
+        required: true,
+          
+    },//number o pourcentage tetkteb wahdha
+    order: {
+        type: Number,  
         required: true,
     },
-    heureDebut: {
-        type: String,
+    crm: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Crm",
         required: true,
-    },
-    heureFin: {
-        type: String,
-        required: true,
-    }
+    }],
    
  
     
