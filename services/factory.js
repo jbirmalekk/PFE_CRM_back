@@ -197,7 +197,8 @@ exports.deleteOne = (Model) =>
           path: 'groups',
           populate: {
             path: 'permissions'
-          }
+          },
+          
         });
 
       // Check if the user exists
