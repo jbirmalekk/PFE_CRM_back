@@ -12,18 +12,7 @@ exports.createEvenementValidator = [
         .withMessage('Description required')
         .isLength({ min: 3 })
         .withMessage('Description must contain at least 3 characters'),
-    check('dateDebut')
-        .notEmpty()
-        .withMessage('Date de debut required'),
-    check('heureDebut')
-        .notEmpty()
-        .withMessage('Heure de debut required'),
-    check('dateFin')
-        .notEmpty()
-        .withMessage('Date de fin required'),
-    check('heureFin')
-        .notEmpty()
-        .withMessage('Heure de fin required'),
+    
     validatorMiddleware,
 ];
 

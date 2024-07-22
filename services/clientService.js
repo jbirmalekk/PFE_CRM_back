@@ -96,7 +96,7 @@ exports.getAllClientsWithDetails = asyncHandler(async (req, res) => {
 
 exports.getAllClients = asyncHandler(async (req, res) => {
   try {
-      const clients = await Client.find();
+      const clients = await Client.find().populate('crm');
   
       if (!clients) {
         return res.status(404).json({ message: 'Client not found' });

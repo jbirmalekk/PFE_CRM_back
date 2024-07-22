@@ -26,11 +26,11 @@ const clientSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-    // responsables:[{
-    //     type: mongoose.Schema.Types.ObjectId,
-    //     ref: "responsable"
-    // }],
- 
+    crm: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Crm",
+        required: true,
+    }],
 
 },
     { timestamps: true });
