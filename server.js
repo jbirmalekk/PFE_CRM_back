@@ -14,6 +14,7 @@ const contactRoutes=require('./routes/contactRoute');
 const evenementRoutes=require('./routes/evenementRoute');
 const crmRoutes=require('./routes/crmRoute');
 // const attachementRoutes=require('./routes/attachementRoute');
+const planRoutes = require('./routes/planRoute');
 const dbConnection = require('./config/database');
 
 dbConnection();
@@ -46,7 +47,7 @@ app.use('/api/contact',contactRoutes);
 app.use('/api/evenement',evenementRoutes);
 app.use('/api/crm',crmRoutes);
 //app.use('/api/attachement',attachementRoutes);
-
+app.use('/api/plan',planRoutes);
 
 // Other server configurations...
 app.get('/', (req, res) => {

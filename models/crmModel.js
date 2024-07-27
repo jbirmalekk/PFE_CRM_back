@@ -29,7 +29,46 @@ const crmSchema = new mongoose.Schema({
     avancement: {
         type: Number,
         required: false,
-    }
+    },
+    startDate: {
+        type: Date,
+        required: false,
+    },
+    endDate: {
+        type: Date,
+        required: false,
+    },
+    startTime: {
+        type: String,
+        required: false,
+    },
+    endTime: {
+        type: String,
+        required: false,
+    },
+    description: {
+        type: String,
+        required: false,
+    },
+    type: { 
+        type: String, 
+        enum: ['meet', 'address'],
+        required: false 
+    }, 
+    meet: {
+        type: String,
+        required: function () {
+            return this.type === 'meet';
+        },
+    },
+    address: {
+        type: String,
+        required: function () {
+            return this.type === 'sur site';
+        },
+    },
+    // meet: { type: String ,required: false },
+    // address: { type: String ,required: false },
 }, { timestamps: true });
 
 const Crm = mongoose.model('Crm', crmSchema);
