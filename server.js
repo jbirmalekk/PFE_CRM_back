@@ -48,10 +48,6 @@ app.use('/api/evenement',evenementRoutes);
 app.use('/api/crm',crmRoutes);
 //app.use('/api/attachement',attachementRoutes);
 app.use('/api/plan',planRoutes);
-<<<<<<< HEAD
-=======
-
->>>>>>> 7079a6b951854fbf4280a5e43f5cf0120fde395b
 
 // Other server configurations...
 app.get('/', (req, res) => {
