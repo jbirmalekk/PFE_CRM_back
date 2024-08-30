@@ -3,6 +3,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors'); // Import the cors module
 const app = express();
+const nodemailer = require('nodemailer');
 const userRoutes = require('./routes/userRoute');
 const authRoutes = require('./routes/authRoute');
 const groupRoutes = require('./routes/groupRoute');
@@ -53,6 +54,30 @@ app.use('/api/plan',planRoutes);
 app.get('/', (req, res) => {
     res.send("Home Page ");
 });
+
+// //Step1: configure transporter with gmail 
+// const transporter= nodemailer.createTransport({
+//     service:'gmail',
+//     auth:{
+//         user: process.env.EMAIL_USER,
+//         pass: process.env.EMAIL_PASSWORD
+//     }
+// })
+// //step2: configure email options
+// const mailOptions ={
+//     from:'Robocare@gmail.com',
+//     to:'',
+//     subject:'',
+//     text:'Simple email message',
+// }
+// //Step3: send email options using the transporter
+// transporter.sendMail(mailOptions, function(err,info){
+//     if(err){
+//         console.log('Error:', err)
+//     } else{
+//         console.log('Message sent successfully')
+//     }
+// })
 // Start the server
 const PORT = process.env.PORT || 8000;
 app.listen(PORT, () => {

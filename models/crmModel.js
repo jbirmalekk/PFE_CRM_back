@@ -52,7 +52,7 @@ const crmSchema = new mongoose.Schema({
     },
     type: { 
         type: String, 
-        enum: ['meet', 'address'],
+        enum: ['meet', 'sur site'],
         required: false 
     }, 
     meet: {
@@ -67,8 +67,7 @@ const crmSchema = new mongoose.Schema({
             return this.type === 'sur site';
         },
     },
-    // meet: { type: String ,required: false },
-    // address: { type: String ,required: false },
+   
 }, { timestamps: true });
 
 const Crm = mongoose.model('Crm', crmSchema);
