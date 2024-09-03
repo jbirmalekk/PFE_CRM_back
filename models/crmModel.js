@@ -19,7 +19,7 @@ const crmSchema = new mongoose.Schema({
     }],
     evenements: [{
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Evenement",
+        ref: "evenement",
         required: true,
     }],
     date: {

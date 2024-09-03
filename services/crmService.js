@@ -52,8 +52,8 @@ exports.createCrm = asyncHandler(async (req, res, next) => {
 exports.getAllCrm = asyncHandler(async (req, res, next) => {
     try {
         // Récupérer tous les clients avec des CRM associés
-        const crms = await Crm.find();
-        
+        const crms = await Crm.find({ Type: "event"});
+
         const uniqueClientIds = new Set();
 
         // Iterate through each Crm document
@@ -77,26 +77,41 @@ exports.getAllCrm = asyncHandler(async (req, res, next) => {
 
         // Parcourir les clients pour récupérer les CRM et événements associés
         for (const client of clients) {
-            // Récupérer les CRM associés à ce client avec population des utilisateurs et événements
-            const clientCrms = await Crm.find({ client: client._id }).populate([
+            // Fetch CRMs associated with the client and filter by Type
+            const clientCrms = await Crm.find({ client: client._id, Type: "event" }).populate([
                 { path: 'users', model: 'User' },
                 { path: 'client', model: 'Client' },
-                { path: 'evenements', model: 'evenement',}
+                { path: 'evenements', model: 'evenement', }
             ]);
-            const clientCrm = []
-            for (const [index, event] of events.entries()) {
-                const filteredCrms = clientCrms.filter(crm => {
-                    // Check if any evenement in the evenements array matches the staticEvenementId
-                    return crm.evenements.some(evenement => evenement._id.toString() === event._id.toString());
-                });
+
+            console.log('Client:', client.nom, client.prenom);
+            console.log('Client CRMs:', clientCrms);
+
+            for (const event of events) {
+                // Filter CRMs that match the current event
+                const filteredCrms = clientCrms.filter(crm =>
+                    crm.evenements.some(evenement => evenement._id.toString() === event._id.toString())
+                );
+
                 if (filteredCrms.length > 0) {
-                    clientCrm.push(filteredCrms[0])
+                    const crmObject = filteredCrms[0].toObject();
+
+                    crmObject.client_name = crmObject.client[0].nom + " " + crmObject.client[0].prenom;
+                    crmObject.client_id = crmObject.client[0]._id;
+                    crmObject.designationEv = crmObject.evenements[0].designationEv;
+
+                    result.push(crmObject);
                 } else {
-                    clientCrm.push(event)
+                    // Handle case where no CRM matches the event
+                    const eventObject = event.toObject();
+                    eventObject.client_id = client._id;
+                    eventObject.client_name = client.nom + " " + client.prenom;
+
+                    result.push(eventObject);
                 }
             }
-            result.push(clientCrm)
         }
+
         res.status(200).json(result);
         // Parcourir les CRM trouvés pour ce client
     } catch (error) {
@@ -104,3 +119,24 @@ exports.getAllCrm = asyncHandler(async (req, res, next) => {
         next(new ApiError('Erreur lors de la récupération des enregistrements CRM', 500));
     }
 })
+exports.deleteCrm = asyncHandler(async (req, res) => {
+    try {
+        const crmId = req.params.id;
+  
+        if (!crmId.match(/^[0-9a-fA-F]{24}$/)) {
+            return res.status(400).json({ error: 'Invalid CRM ID' });
+        }
+  
+        const result = await Crm.deleteOne({ _id: crmId });
+  
+        if (result.deletedCount === 0) {
+            return res.status(404).json({ error: 'CRM not found' });
+        }
+  
+        res.status(200).json({ message: 'Plan deleted', data: { _id: crmId } });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+  });
+  
