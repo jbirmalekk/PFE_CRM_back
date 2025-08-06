@@ -67,7 +67,7 @@ exports.createPlan = asyncHandler(async (req, res) => {
 
       
         
-         // Fetch emails of users (responsables) and clients
+        // Fetch emails of users (responsables) and clients
          const users = await User.find({ _id: { $in: userIds } });
          const userEmails = users.map(user => user.email); // User emails
  
